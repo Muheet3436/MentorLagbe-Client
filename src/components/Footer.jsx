@@ -1,6 +1,18 @@
 import Link from "next/link";
-import { Mail, Phone, MapPin, Facebook, Youtube, Instagram } from "lucide-react";
+import { Mail, Phone, MapPin } from "lucide-react";
+
+const strokeProps = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" };
+export function FacebookIcon() {
+  return <svg {...strokeProps} aria-label="Facebook"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg>;
+}
+export function InstagramIcon() {
+  return <svg {...strokeProps} aria-label="Instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>;
+}
+export function YoutubeIcon() {
+  return <svg {...strokeProps} aria-label="YouTube"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" /><path d="m10 15 5-3-5-3z" /></svg>;
+}
 import { Logo } from "@/components/Navbar";
+import CopyrightYear from "@/components/CopyrightYear";
 
 export function XIcon({ size = 16 }) {
   return (
@@ -18,10 +30,10 @@ export default function Footer() {
           <div className="text-white [&_span]:text-white"><Logo /></div>
           <p className="mt-4 text-sm leading-relaxed text-slate-400">Find a tutor. Build a batch. Learn with a mentor who actually shows up.</p>
           <div className="mt-5 flex gap-3">
-            <a href="#" aria-label="Facebook" className="rounded-full bg-white/10 p-2.5 hover:bg-[#e8a020] hover:text-[#12272a] transition"><Facebook size={16} /></a>
+            <a href="#" aria-label="Facebook" className="rounded-full bg-white/10 p-2.5 hover:bg-[#e8a020] hover:text-[#12272a] transition"><FacebookIcon /></a>
             <a href="#" aria-label="X" className="rounded-full bg-white/10 p-2.5 hover:bg-[#e8a020] hover:text-[#12272a] transition"><XIcon size={15} /></a>
-            <a href="#" aria-label="Instagram" className="rounded-full bg-white/10 p-2.5 hover:bg-[#e8a020] hover:text-[#12272a] transition"><Instagram size={16} /></a>
-            <a href="#" aria-label="YouTube" className="rounded-full bg-white/10 p-2.5 hover:bg-[#e8a020] hover:text-[#12272a] transition"><Youtube size={16} /></a>
+            <a href="#" aria-label="Instagram" className="rounded-full bg-white/10 p-2.5 hover:bg-[#e8a020] hover:text-[#12272a] transition"><InstagramIcon /></a>
+            <a href="#" aria-label="YouTube" className="rounded-full bg-white/10 p-2.5 hover:bg-[#e8a020] hover:text-[#12272a] transition"><YoutubeIcon /></a>
           </div>
         </div>
         <div>
@@ -52,7 +64,7 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-7xl px-5 py-5 text-center text-xs text-slate-500 lg:px-8">
-          © {new Date().getFullYear()} MentorLagbe. All rights reserved.
+          © <CopyrightYear /> MentorLagbe. All rights reserved.
         </p>
       </div>
     </footer>
