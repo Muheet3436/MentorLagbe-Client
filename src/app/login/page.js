@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useRef, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
 import { Eye, EyeOff, GraduationCap, Star } from "lucide-react";
@@ -38,30 +38,50 @@ function AuthPanel() {
 }
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const submittingRef = useRef(false);
 
   async function handleLogin(e) {
     e.preventDefault();
+    // Ref guard: state alone cannot stop rapid double-clicks fired before re-render.
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setLoading(true);
     try {
       const { error } = await authClient.signIn.email({ email, password });
-      if (error) return toast.error(error.message || "Login failed. Check your email and password.");
+      if (error) {
+        toast.error(error.message || "Login failed. Check your email and password.");
+        return;
+      }
+      // Verify the session is actually established (and refresh the client
+      // session store) BEFORE navigating — otherwise the dashboard guard can
+      // read the stale logged-out state and bounce back to /login, which is
+      // what forced a second click.
+      const session = await authClient.getSession().catch(() => null);
+      const sessionEmail = session?.data?.user?.email;
+      if (!sessionEmail || sessionEmail.toLowerCase() !== email.trim().toLowerCase()) {
+        toast.error("Login could not be verified. Please try again.");
+        return;
+      }
       toast.success("Logged in successfully.");
       let target = "/dashboard/student";
       try {
         const data = await apiFetch("/api/me", { auth: true });
         target = data.user.role === "admin" ? "/dashboard/admin" : data.user.role === "tutor" ? "/dashboard/tutor" : "/dashboard/student";
       } catch { /* dashboard guard resolves the trusted role */ }
-      router.push(target);
-      router.refresh();
+      // Hard navigation: guarantees the dashboard loads with a fresh session
+      // fetch instead of a stale client-side auth store.
+      window.location.href = target;
     } catch {
       toast.error("Something went wrong. Please try again.");
-    } finally { setLoading(false); }
+    } finally {
+      submittingRef.current = false;
+      setLoading(false);
+    }
   }
 
   return (
@@ -86,7 +106,7 @@ function LoginForm() {
                 </button>
               </div>
             </div>
-            <button disabled={loading} className="w-full rounded-full bg-[#073B35] py-3.5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#0B5146] hover:-translate-y-0.5 disabled:opacity-60">
+            <button type="submit" disabled={loading} aria-busy={loading} className="w-full rounded-full bg-[#073B35] py-3.5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#0B5146] hover:-translate-y-0.5 disabled:opacity-60">
               {loading ? "Logging in…" : "Login"}
             </button>
           </form>
