@@ -40,7 +40,7 @@ export default function AdminUsersPage() {
       </div>
       {loading ? <div className="h-32 animate-pulse rounded-2xl bg-slate-200 dark:bg-white/10" /> : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226]">
+          <div className="overflow-x-auto rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0C2E29]">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead><tr className="border-b border-teal-950/10 dark:border-white/10 text-slate-500">
                 <th className="px-5 py-3.5 font-medium">User</th><th className="px-5 py-3.5 font-medium">Role</th><th className="px-5 py-3.5 font-medium">Plan</th><th className="px-5 py-3.5 font-medium">Phone</th><th className="px-5 py-3.5 font-medium">Joined</th><th className="px-5 py-3.5 font-medium">Set role</th>

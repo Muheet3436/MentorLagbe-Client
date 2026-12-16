@@ -36,7 +36,7 @@ function SuccessInner() {
     <main className="mx-auto max-w-xl px-5 py-24 text-center">
       {state === "verifying" ? (
         <>
-          <Loader2 className="mx-auto animate-spin text-[#0e5941] dark:text-[#e8a020]" size={40} />
+          <Loader2 className="mx-auto animate-spin text-[#0B5146] dark:text-[#D9A441]" size={40} />
           <h1 className="mt-4 font-serif text-3xl font-bold">Verifying your payment…</h1>
           <p className="mt-2 text-sm text-slate-500">Confirming with Stripe before activating Pro on your account.</p>
         </>
@@ -45,13 +45,13 @@ function SuccessInner() {
           <CheckCircle2 className="mx-auto text-emerald-600" size={48} />
           <h1 className="mt-4 font-serif text-3xl font-bold">Pro activated</h1>
           <p className="mt-2 text-sm text-slate-500">Your unlimited limits are now active. The payment is recorded in your account history.</p>
-          <Link href={dash} className="mt-7 inline-block rounded-lg bg-[#0e5941] px-6 py-2.5 text-sm font-semibold text-white">Go to Dashboard</Link>
+          <Link href={dash} className="mt-7 inline-block rounded-lg bg-[#0B5146] px-6 py-2.5 text-sm font-semibold text-white">Go to Dashboard</Link>
         </>
       ) : (
         <>
           <h1 className="font-serif text-3xl font-bold">Payment could not be verified</h1>
           <p className="mt-2 text-sm text-slate-500">If Stripe charged you, your Pro plan will still activate from the payment webhook. Otherwise, please try upgrading again.</p>
-          <Link href="/pricing" className="mt-7 inline-block rounded-lg bg-[#0e5941] px-6 py-2.5 text-sm font-semibold text-white">Back to Pricing</Link>
+          <Link href="/pricing" className="mt-7 inline-block rounded-lg bg-[#0B5146] px-6 py-2.5 text-sm font-semibold text-white">Back to Pricing</Link>
         </>
       )}
     </main>

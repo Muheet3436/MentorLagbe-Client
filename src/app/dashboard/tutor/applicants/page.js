@@ -47,7 +47,7 @@ function ApplicantsInner() {
         </select>
       </div>
       {loading ? <div className="h-32 animate-pulse rounded-2xl bg-slate-200 dark:bg-white/10" /> : apps.length ? (
-        <div className="overflow-x-auto rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226]">
+        <div className="overflow-x-auto rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0C2E29]">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead><tr className="border-b border-teal-950/10 dark:border-white/10 text-slate-500">
               <th className="px-5 py-3.5 font-medium">Student</th><th className="px-5 py-3.5 font-medium">Tuition</th><th className="px-5 py-3.5 font-medium">Schedule / Note</th><th className="px-5 py-3.5 font-medium">Applied</th><th className="px-5 py-3.5 font-medium">Status</th><th className="px-5 py-3.5 font-medium">Action</th>
@@ -63,7 +63,7 @@ function ApplicantsInner() {
                   <td className="px-5 py-3.5">
                     {a.status === "pending" ? (
                       <div className="flex gap-2">
-                        <button onClick={() => decide(a._id, "accepted")} className="rounded-lg bg-[#0e5941] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0b4634]">Accept</button>
+                        <button onClick={() => decide(a._id, "accepted")} className="rounded-lg bg-[#0B5146] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#073B35]">Accept</button>
                         <button onClick={() => decide(a._id, "rejected")} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">Reject</button>
                       </div>
                     ) : <span className="text-xs capitalize text-slate-500">{a.status}</span>}

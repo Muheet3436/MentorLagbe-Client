@@ -58,10 +58,10 @@ export default function MyTuitionsPage() {
       {loading ? <div className="h-32 animate-pulse rounded-2xl bg-slate-200 dark:bg-white/10" /> : tuitions.length ? (
         <div className="space-y-4">
           {tuitions.map((t) => (
-            <div key={t._id} className="rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226] p-5">
+            <div key={t._id} className="rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0C2E29] p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Link href={`/tuitions/${t._id}`} className="font-serif text-xl font-semibold hover:text-[#0e5941] dark:hover:text-[#e8a020]">{t.title}</Link>
+                  <Link href={`/tuitions/${t._id}`} className="font-serif text-xl font-semibold hover:text-[#0B5146] dark:hover:text-[#D9A441]">{t.title}</Link>
                   <p className="mt-1 text-sm text-slate-500">{t.subject} · {t.classLevel} · {t.mode} · {formatMoney(t.monthlyFee)}/month</p>
                 </div>
                 <div className="flex gap-2">

@@ -21,7 +21,7 @@ export default function AdminTransactionsPage() {
       <div className="space-y-6">
         <StatCards stats={[{ label: "Total Stripe Revenue", value: formatMoney(revenue) }, { label: "Paid Transactions", value: txns.length }]} />
         {loading ? <div className="h-32 animate-pulse rounded-2xl bg-slate-200 dark:bg-white/10" /> : txns.length ? (
-          <div className="overflow-x-auto rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226]">
+          <div className="overflow-x-auto rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0C2E29]">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead><tr className="border-b border-teal-950/10 dark:border-white/10 text-slate-500">
                 <th className="px-5 py-3.5 font-medium">User</th><th className="px-5 py-3.5 font-medium">Plan</th><th className="px-5 py-3.5 font-medium">Amount</th><th className="px-5 py-3.5 font-medium">Transaction ID</th><th className="px-5 py-3.5 font-medium">Date</th><th className="px-5 py-3.5 font-medium">Status</th>

@@ -21,7 +21,7 @@ export default function TuitionForm({ initial, submitLabel, submitting, onSubmit
   }
 
   return (
-    <form onSubmit={handle} className="space-y-4 rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226] p-6">
+    <form onSubmit={handle} className="space-y-4 rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0C2E29] p-6">
       <div>
         <label className="mb-1.5 block text-sm font-medium" htmlFor="title">Title</label>
         <input id="title" required value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. SSC Higher Math Batch — Evening" className={inputCls} />

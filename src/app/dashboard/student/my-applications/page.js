@@ -31,7 +31,7 @@ export default function MyApplicationsPage() {
   return (
     <DashboardShell expectedRole="student" title="My Applications">
       {loading ? <div className="h-32 animate-pulse rounded-2xl bg-slate-200 dark:bg-white/10" /> : apps.length ? (
-        <div className="overflow-x-auto rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226]">
+        <div className="overflow-x-auto rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0C2E29]">
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead><tr className="border-b border-teal-950/10 dark:border-white/10 text-slate-500">
               <th className="px-5 py-3.5 font-medium">Tuition</th><th className="px-5 py-3.5 font-medium">Tutor</th><th className="px-5 py-3.5 font-medium">Fee</th><th className="px-5 py-3.5 font-medium">Applied</th><th className="px-5 py-3.5 font-medium">Status</th><th className="px-5 py-3.5 font-medium" />
@@ -39,7 +39,7 @@ export default function MyApplicationsPage() {
             <tbody>
               {apps.map((a) => (
                 <tr key={a._id} className="border-b border-slate-100 dark:border-white/5 last:border-0">
-                  <td className="px-5 py-3.5"><Link href={`/tuitions/${a.tuitionId}`} className="font-semibold hover:text-[#0e5941] dark:hover:text-[#e8a020]">{a.tuitionTitle}</Link><p className="text-xs text-slate-500">{a.subject}</p></td>
+                  <td className="px-5 py-3.5"><Link href={`/tuitions/${a.tuitionId}`} className="font-semibold hover:text-[#0B5146] dark:hover:text-[#D9A441]">{a.tuitionTitle}</Link><p className="text-xs text-slate-500">{a.subject}</p></td>
                   <td className="px-5 py-3.5">{a.tutorName || "—"}<p className="text-xs text-slate-500">{a.tutorEmail}</p></td>
                   <td className="px-5 py-3.5">{formatMoney(a.monthlyFee)}/mo</td>
                   <td className="px-5 py-3.5">{formatDate(a.appliedAt)}</td>
