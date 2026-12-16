@@ -11,11 +11,14 @@ import { toast } from "sonner";
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0e5941] text-white dark:bg-[#e8a020] dark:text-[#12272a]">
-        <GraduationCap size={21} />
+    <Link href="/" className="flex items-center gap-2.5" aria-label="MentorLagbe home">
+      <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#073B35] text-white dark:bg-[#D9A441] dark:text-[#172B28] shadow-sm">
+        <GraduationCap size={22} />
+        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#D9A441] ring-2 ring-[#F8F6F0] dark:bg-[#0B5146] dark:ring-[#06231F]" />
       </span>
-      <span className="text-xl font-bold tracking-tight">Mentor<span className="text-[#0e5941] dark:text-[#e8a020]">Lagbe</span></span>
+      <span className="text-[1.35rem] font-extrabold tracking-tight">
+        Mentor<span className="text-[#0B5146] dark:text-[#D9A441]">Lagbe</span>
+      </span>
     </Link>
   );
 }
@@ -48,69 +51,70 @@ export default function Navbar() {
     { name: "Browse Tuitions", href: "/tuitions" },
     { name: "Pricing", href: "/pricing" },
   ];
+  const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   const linkCls = (href) =>
-    `text-sm font-medium transition ${pathname === href ? "text-[#0e5941] dark:text-[#e8a020]" : "text-slate-600 dark:text-slate-300 hover:text-[#0e5941] dark:hover:text-white"}`;
+    `relative px-1 py-2 text-[0.95rem] font-semibold transition ${isActive(href) ? "text-[#073B35] dark:text-[#D9A441]" : "text-[#4b5c57] dark:text-slate-300 hover:text-[#073B35] dark:hover:text-white"} after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-[#D9A441] after:transition-all ${isActive(href) ? "after:w-full" : "after:w-0 hover:after:w-full"}`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-teal-950/10 dark:border-white/10 bg-[#f6f8f7]/95 dark:bg-[#081519]/95 backdrop-blur">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-[#073B35]/10 dark:border-white/10 bg-[#F8F6F0]/85 dark:bg-[#06231F]/85 backdrop-blur-xl">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 lg:px-8" aria-label="Main navigation">
         <Logo />
         <div className="hidden items-center gap-8 lg:flex">
-          {links.map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)}>{l.name}</Link>)}
+          {links.map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)} aria-current={isActive(l.href) ? "page" : undefined}>{l.name}</Link>)}
           {user && <Link href={dashboardHref} className={linkCls(dashboardHref)}>Dashboard</Link>}
         </div>
         <div className="hidden items-center gap-3 lg:flex">
           <ThemeToggle />
           {isPending ? (
-            <div className="h-9 w-20 animate-pulse rounded-lg bg-slate-200 dark:bg-white/10" />
+            <div className="h-10 w-24 animate-pulse rounded-full bg-slate-200 dark:bg-white/10" />
           ) : user ? (
             <div className="relative">
-              <button onClick={() => setDropdown(!dropdown)} className="flex items-center gap-2 rounded-full border border-teal-950/10 dark:border-white/15 bg-white dark:bg-white/5 py-1.5 pl-1.5 pr-3">
+              <button onClick={() => setDropdown(!dropdown)} className="flex items-center gap-2.5 rounded-full border border-[#073B35]/15 dark:border-white/15 bg-white dark:bg-white/5 py-1.5 pl-1.5 pr-3 shadow-sm hover:shadow transition" aria-haspopup="menu" aria-expanded={dropdown}>
                 {user.image ? (
-                  <Image src={user.image} alt={user.name || "User"} width={32} height={32} unoptimized className="h-8 w-8 rounded-full object-cover" />
+                  <Image src={user.image} alt={user.name || "User"} width={34} height={34} unoptimized className="h-8.5 w-8.5 rounded-full object-cover ring-2 ring-[#D9A441]/50" />
                 ) : (
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0e5941] text-white"><User size={16} /></span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#073B35] text-white"><User size={17} /></span>
                 )}
-                <span className="max-w-28 truncate text-sm font-semibold">{user.name}</span>
-                <span className="rounded-full bg-[#e8a020]/20 text-[#8a6103] dark:text-[#e8a020] px-2 py-0.5 text-xs font-semibold capitalize">{role}</span>
+                <span className="max-w-28 truncate text-sm font-bold">{user.name}</span>
+                <span className="rounded-full bg-[#D9A441]/20 px-2.5 py-0.5 text-xs font-bold capitalize text-[#8C6414] dark:text-[#D9A441]">{role}</span>
               </button>
               {dropdown && (
-                <div className="absolute right-0 mt-2 w-56 rounded-xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226] p-2 shadow-xl">
-                  <div className="border-b border-slate-100 dark:border-white/10 px-3 py-2">
-                    <p className="font-semibold text-sm truncate">{user.name}</p>
-                    <p className="truncate text-xs text-slate-500">{user.email}</p>
+                <div className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-[#073B35]/10 dark:border-white/10 bg-white dark:bg-[#0C2E29] p-2 shadow-2xl" role="menu">
+                  <div className="border-b border-slate-100 dark:border-white/10 px-3 py-2.5">
+                    <p className="font-bold text-sm truncate">{user.name}</p>
+                    <p className="truncate text-xs text-muted">{user.email}</p>
                   </div>
-                  <Link href={dashboardHref} onClick={() => setDropdown(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-white/10"><LayoutDashboard size={16} /> Dashboard</Link>
-                  <Link href="/dashboard/profile" onClick={() => setDropdown(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-white/10"><User size={16} /> My Profile</Link>
-                  <button onClick={handleLogout} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"><LogOut size={16} /> Logout</button>
+                  <Link href={dashboardHref} onClick={() => setDropdown(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#EFF4F0] dark:hover:bg-white/10 transition"><LayoutDashboard size={16} /> Dashboard</Link>
+                  <Link href="/dashboard/profile" onClick={() => setDropdown(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#EFF4F0] dark:hover:bg-white/10 transition"><User size={16} /> My Profile</Link>
+                  <button onClick={handleLogout} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition"><LogOut size={16} /> Logout</button>
                 </div>
               )}
             </div>
           ) : (
             <>
-              <Link href="/login" className="rounded-lg px-4 py-2 text-sm font-semibold text-[#0e5941] dark:text-white hover:bg-[#0e5941]/5">Login</Link>
-              <Link href="/register" className="rounded-lg bg-[#0e5941] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0b4634]">Register</Link>
+              <Link href="/login" className="rounded-full px-5 py-2.5 text-sm font-bold text-[#073B35] dark:text-white hover:bg-[#073B35]/5 dark:hover:bg-white/10 transition">Login</Link>
+              <Link href="/register" className="rounded-full bg-[#073B35] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#0B5146] hover:shadow transition">Register</Link>
             </>
           )}
         </div>
-        <button onClick={() => setMobileMenu(!mobileMenu)} className="rounded-lg p-2 lg:hidden" aria-label="Toggle menu">
-          {mobileMenu ? <X size={24} /> : <Menu size={24} />}
+        <button onClick={() => setMobileMenu(!mobileMenu)} className="rounded-xl border border-[#073B35]/15 dark:border-white/15 p-2.5 lg:hidden" aria-label="Toggle navigation menu" aria-expanded={mobileMenu}>
+          {mobileMenu ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
       {mobileMenu && (
-        <div className="border-t border-teal-950/10 dark:border-white/10 px-6 py-5 lg:hidden">
+        <div className="border-t border-[#073B35]/10 dark:border-white/10 px-6 py-5 lg:hidden bg-[#F8F6F0] dark:bg-[#06231F]">
           <div className="flex flex-col gap-4">
             {links.map((l) => <Link key={l.href} href={l.href} onClick={() => setMobileMenu(false)} className={linkCls(l.href)}>{l.name}</Link>)}
             {user && <Link href={dashboardHref} onClick={() => setMobileMenu(false)} className={linkCls(dashboardHref)}>Dashboard</Link>}
             <div className="flex items-center gap-3 pt-2">
               <ThemeToggle />
               {user ? (
-                <button onClick={handleLogout} className="font-semibold text-red-600 text-sm">Logout</button>
+                <button onClick={handleLogout} className="font-bold text-red-600 text-sm">Logout</button>
               ) : (
                 <>
-                  <Link href="/login" onClick={() => setMobileMenu(false)} className="font-semibold text-[#0e5941] text-sm">Login</Link>
-                  <Link href="/register" onClick={() => setMobileMenu(false)} className="rounded-lg bg-[#0e5941] px-4 py-2 text-sm font-semibold text-white">Register</Link>
+                  <Link href="/login" onClick={() => setMobileMenu(false)} className="font-bold text-[#073B35] dark:text-white text-sm">Login</Link>
+                  <Link href="/register" onClick={() => setMobileMenu(false)} className="rounded-full bg-[#073B35] px-5 py-2.5 text-sm font-bold text-white">Register</Link>
                 </>
               )}
             </div>

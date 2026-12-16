@@ -2,9 +2,39 @@
 
 import { useState, Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { Eye, EyeOff, GraduationCap, BookOpen, Users, Star } from "lucide-react";
 import { toast } from "sonner";
+
+const inputCls = "w-full rounded-xl border border-[#073B35]/15 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-3.5 text-[0.95rem] font-medium outline-none focus:border-[#0B5146] dark:focus:border-[#D9A441] transition";
+
+function AuthPanel() {
+  return (
+    <div className="relative hidden overflow-hidden bg-[#073B35] text-white lg:flex lg:flex-col">
+      <div className="texture-grid absolute inset-0" aria-hidden="true" />
+      <div className="relative p-10">
+        <span className="flex items-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D9A441] text-[#172B28]"><GraduationCap size={22} /></span>
+          <span className="text-xl font-extrabold tracking-tight">Mentor<span className="text-[#D9A441]">Lagbe</span></span>
+        </span>
+      </div>
+      <div className="relative flex-1 px-10 pb-10">
+        <h2 className="font-serif text-4xl font-semibold leading-tight">Teach it. Learn it. MentorLagbe it.</h2>
+        <p className="mt-4 max-w-md text-slate-200/85">Students find approved batches. Tutors post theirs and manage applications in one place.</p>
+        <div className="relative mt-10 overflow-hidden rounded-[1.6rem] border border-white/15 shadow-2xl">
+          <Image src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=75" alt="Education materials on a study desk" width={900} height={560} unoptimized className="h-64 w-full object-cover" />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#073B35]/85 to-transparent p-5 pt-14">
+            <p className="flex items-center gap-1 text-[#D9A441]">{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={14} fill="currentColor" />)}</p>
+            <p className="mt-1.5 text-sm font-semibold">“Applications arrive with the schedule attached.”</p>
+          </div>
+        </div>
+      </div>
+      <p className="relative px-10 pb-8 text-xs font-semibold text-slate-300/60">Free to start. Pro only when you outgrow the limits.</p>
+    </div>
+  );
+}
 
 function RegisterForm() {
   const router = useRouter();
@@ -13,6 +43,7 @@ function RegisterForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState(defaultRole);
   const [loading, setLoading] = useState(false);
 
@@ -35,43 +66,64 @@ function RegisterForm() {
     } finally { setLoading(false); }
   }
 
-  const inputCls = "w-full rounded-lg border border-teal-950/15 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-3 text-sm outline-none focus:border-[#0e5941]";
+  const roleOptions = [
+    { value: "student", label: "Student", desc: "Find and apply to tuition batches", Icon: BookOpen },
+    { value: "tutor", label: "Tutor", desc: "Post batches and mentor students", Icon: Users },
+  ];
 
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md items-center px-4 py-12">
-      <div className="w-full rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226] p-8 shadow-sm">
-        <h1 className="font-serif text-3xl font-bold">Create your account</h1>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Join MentorLagbe as a student or a tutor.</p>
-        <form onSubmit={handleRegister} className="mt-6 space-y-4">
-          <div>
-            <label className="mb-1.5 block text-sm font-medium" htmlFor="name">Full Name</label>
-            <input id="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" className={inputCls} />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium" htmlFor="email">Email</label>
-            <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium" htmlFor="password">Password</label>
-            <input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" className={inputCls} />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium" htmlFor="role">I am a</label>
-            <select id="role" value={role} onChange={(e) => setRole(e.target.value)} className={inputCls}>
-              <option value="student">Student</option>
-              <option value="tutor">Tutor</option>
-            </select>
-          </div>
-          <button disabled={loading} className="w-full rounded-lg bg-[#0e5941] py-3 text-sm font-semibold text-white hover:bg-[#0b4634] disabled:opacity-60">
-            {loading ? "Creating account…" : "Register"}
-          </button>
-        </form>
-        <p className="mt-5 text-center text-sm text-slate-500">Already have an account? <Link href="/login" className="font-semibold text-[#0e5941] dark:text-[#e8a020] hover:underline">Login</Link></p>
+    <main className="mx-auto grid min-h-[calc(100vh-4.5rem)] w-full max-w-6xl lg:grid-cols-2">
+      <div className="px-5 py-14 sm:px-10 lg:py-20">
+        <div className="mx-auto w-full max-w-md">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#0B5146] dark:text-[#D9A441]">Create your account</p>
+          <h1 className="mt-3 font-serif text-4xl font-semibold">Join MentorLagbe</h1>
+          <p className="mt-3 text-muted">Choose how you will use the platform.</p>
+          <form onSubmit={handleRegister} className="mt-8 space-y-5">
+            <div>
+              <span className="mb-2.5 block text-sm font-bold" id="role-label">I am a</span>
+              <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="role-label">
+                {roleOptions.map(({ value, label, desc, Icon }) => (
+                  <button
+                    key={value} type="button" role="radio" aria-checked={role === value}
+                    onClick={() => setRole(value)}
+                    className={`rounded-2xl border-2 p-4 text-left transition ${role === value ? "border-[#073B35] bg-[#073B35] text-white shadow-lg dark:border-[#D9A441] dark:bg-[#0C2E29]" : "surface hover:border-[#0B5146]/50"}`}
+                  >
+                    <Icon size={22} className={role === value ? "text-[#D9A441]" : "text-[#0B5146] dark:text-[#D9A441]"} />
+                    <span className="mt-2.5 block font-extrabold">{label}</span>
+                    <span className={`mt-0.5 block text-xs leading-snug ${role === value ? "text-slate-300" : "text-muted"}`}>{desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-bold" htmlFor="name">Full Name</label>
+              <input id="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" className={inputCls} autoComplete="name" />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-bold" htmlFor="email">Email</label>
+              <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} autoComplete="email" />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-bold" htmlFor="password">Password</label>
+              <div className="relative">
+                <input id="password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters, with upper & lower case" className={`${inputCls} pr-12`} autoComplete="new-password" />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted hover:text-[#073B35] dark:hover:text-white transition">
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+            <button disabled={loading} className="w-full rounded-full bg-[#073B35] py-3.5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#0B5146] hover:-translate-y-0.5 disabled:opacity-60">
+              {loading ? "Creating account…" : "Create Account"}
+            </button>
+          </form>
+          <p className="mt-7 text-center text-sm text-muted">Already have an account? <Link href="/login" className="font-extrabold text-[#0B5146] dark:text-[#D9A441] hover:underline">Login</Link></p>
+        </div>
       </div>
+      <AuthPanel />
     </main>
   );
 }
 
 export default function RegisterPage() {
-  return <Suspense fallback={<div className="py-24 text-center text-sm text-slate-500">Loading…</div>}><RegisterForm /></Suspense>;
+  return <Suspense fallback={<div className="py-24 text-center text-sm font-semibold text-muted">Loading…</div>}><RegisterForm /></Suspense>;
 }
