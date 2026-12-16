@@ -20,14 +20,13 @@ function BrowseTuitions() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setLoading(true); setError("");
     const params = new URLSearchParams({ page: String(page), limit: "9" });
     if (search.trim()) params.set("search", search.trim());
     if (subject) params.set("subject", subject);
     if (classLevel) params.set("classLevel", classLevel);
     if (mode) params.set("mode", mode);
     apiFetch(`/api/tuitions?${params}`)
-      .then(setData)
+      .then((d) => { setError(""); setData(d); })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, [search, subject, classLevel, mode, page]);

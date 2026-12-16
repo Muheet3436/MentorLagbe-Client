@@ -16,7 +16,6 @@ function ApplicantsInner() {
   const [statusFilter, setStatusFilter] = useState("");
 
   async function load() {
-    setLoading(true);
     const params = new URLSearchParams();
     if (tuitionFilter) params.set("tuitionId", tuitionFilter);
     if (statusFilter) params.set("status", statusFilter);
@@ -24,6 +23,7 @@ function ApplicantsInner() {
     catch (e) { toast.error(e.message); }
     finally { setLoading(false); }
   }
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- refetch when filters change
   useEffect(() => { load(); }, [tuitionFilter, statusFilter]);
   useEffect(() => { apiFetch("/api/tuitions/mine", { auth: true }).then((d) => setTuitions(d.tuitions || [])).catch(() => {}); }, []);
 

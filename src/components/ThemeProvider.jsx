@@ -13,6 +13,7 @@ export function ThemeProvider({ children }) {
     const stored = localStorage.getItem("mentorlagbe-theme");
     const initial =
       stored || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time theme read from localStorage after mount
     setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
   }, []);

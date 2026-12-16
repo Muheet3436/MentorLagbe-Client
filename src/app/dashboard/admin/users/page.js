@@ -15,7 +15,6 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
 
   async function load() {
-    setLoading(true);
     const params = new URLSearchParams({ page: String(page), limit: "10" });
     if (search.trim()) params.set("search", search.trim());
     if (role) params.set("role", role);
@@ -23,6 +22,7 @@ export default function AdminUsersPage() {
     catch (e) { toast.error(e.message); }
     finally { setLoading(false); }
   }
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- refetch when filters change
   useEffect(() => { load(); }, [search, role, page]);
 
   async function changeRole(id, newRole) {

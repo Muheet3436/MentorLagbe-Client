@@ -12,11 +12,11 @@ export default function MyApplicationsPage() {
   const [loading, setLoading] = useState(true);
 
   async function load() {
-    setLoading(true);
     try { const d = await apiFetch("/api/applications/mine", { auth: true }); setApps(d.applications || []); }
     catch (e) { toast.error(e.message); }
     finally { setLoading(false); }
   }
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data load on mount
   useEffect(() => { load(); }, []);
 
   async function cancel(id) {

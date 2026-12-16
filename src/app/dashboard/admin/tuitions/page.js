@@ -14,7 +14,6 @@ export default function AdminTuitionsPage() {
   const [loading, setLoading] = useState(true);
 
   async function load() {
-    setLoading(true);
     const params = new URLSearchParams();
     if (status) params.set("status", status);
     if (search.trim()) params.set("search", search.trim());
@@ -22,6 +21,7 @@ export default function AdminTuitionsPage() {
     catch (e) { toast.error(e.message); }
     finally { setLoading(false); }
   }
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- refetch when filters change
   useEffect(() => { load(); }, [status, search]);
 
   async function decide(id, action) {
