@@ -51,19 +51,19 @@ export function UpgradeCard({ appUser }) {
   const [busy, setBusy] = useState(false);
   if (!appUser || appUser.plan === "pro")
     return appUser?.plan === "pro" ? (
-      <div className="rounded-2xl border border-[#e8a020]/40 bg-[#e8a020]/10 p-5">
-        <p className="flex items-center gap-2 font-semibold"><Crown size={18} className="text-[#b97e0a]" /> You are on Pro</p>
+      <div className="rounded-2xl border border-[#D9A441]/40 bg-[#D9A441]/10 p-5">
+        <p className="flex items-center gap-2 font-semibold"><Crown size={18} className="text-[#A97B1F]" /> You are on Pro</p>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">All Pro limits are lifted for your account.</p>
       </div>
     ) : null;
   const isTutor = appUser.role === "tutor";
   return (
-    <div className="rounded-2xl bg-[#0b2c2c] p-5 text-white">
-      <p className="flex items-center gap-2 font-semibold"><Crown size={18} className="text-[#e8a020]" /> Upgrade to Pro — {isTutor ? "$15/month" : "$10/month"}</p>
+    <div className="rounded-2xl bg-[#073B35] p-5 text-white">
+      <p className="flex items-center gap-2 font-semibold"><Crown size={18} className="text-[#D9A441]" /> Upgrade to Pro — {isTutor ? "$15/month" : "$10/month"}</p>
       <p className="mt-1 text-sm text-slate-300">
         {isTutor ? "Unlimited tuition posts instead of the free limit of 2." : "Unlimited saved tuitions instead of the free limit of 5."}
       </p>
-      <button disabled={busy} onClick={() => startCheckout(setBusy)} className="mt-4 rounded-lg bg-[#e8a020] px-5 py-2.5 text-sm font-bold text-[#12272a] hover:bg-[#f3b93e] disabled:opacity-60">
+      <button disabled={busy} onClick={() => startCheckout(setBusy)} className="mt-4 rounded-lg bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#172B28] hover:bg-[#E3B655] disabled:opacity-60">
         {busy ? "Redirecting to Stripe…" : "Upgrade with Stripe"}
       </button>
     </div>
@@ -100,37 +100,41 @@ export default function DashboardShell({ expectedRole, title, children }) {
   const nav = NAV[appUser?.role || expectedRole] || NAV.student;
 
   const sidebar = (
-    <div className="flex h-full flex-col gap-1 p-4">
-      <div className="px-2 pb-4 pt-1">
-        <p className="truncate font-semibold">{appUser?.name || "…"}</p>
-        <p className="truncate text-xs text-slate-500">{appUser?.email}</p>
-        <div className="mt-2 flex gap-2">
+    <div className="texture-grid flex h-full flex-col gap-1 bg-[#073B35] p-5 text-white">
+      <div className="px-1 pb-5 pt-1">
+        <p className="truncate font-serif text-lg font-semibold">{appUser?.name || "…"}</p>
+        <p className="truncate text-xs text-slate-300/75">{appUser?.email}</p>
+        <div className="mt-3 flex gap-2">
           <StatusBadge value={appUser?.role || "student"} />
           <StatusBadge value={appUser?.plan || "free"} />
         </div>
       </div>
-      {nav.map((n) => (
-        <Link key={n.href} href={n.href} onClick={() => setOpen(false)}
-          className={`rounded-lg px-3 py-2.5 text-sm font-medium ${pathname === n.href ? "bg-[#0e5941] text-white" : "hover:bg-teal-950/5 dark:hover:bg-white/10"}`}>
-          {n.label}
-        </Link>
-      ))}
-      <Link href="/tuitions" className="mt-auto rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-teal-950/5 dark:hover:bg-white/10">Browse Tuitions</Link>
+      <nav className="space-y-1" aria-label="Dashboard">
+        {nav.map((n) => (
+          <Link key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={pathname === n.href ? "page" : undefined}
+            className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${pathname === n.href ? "bg-[#D9A441] text-[#172B28] shadow-md" : "text-slate-200/85 hover:bg-white/10 hover:text-white"}`}>
+            {n.label}
+            {pathname === n.href && <span className="h-1.5 w-1.5 rounded-full bg-[#172B28]" aria-hidden="true" />}
+          </Link>
+        ))}
+      </nav>
+      <Link href="/tuitions" onClick={() => setOpen(false)} className="mt-auto rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-200/85 transition hover:bg-white/10 hover:text-white">Browse Tuitions</Link>
+      <p className="px-3.5 pt-3 text-[0.68rem] font-semibold text-slate-400/70">MentorLagbe workspace</p>
     </div>
   );
 
   if (loading) return <div className="mx-auto max-w-7xl px-5 py-16"><div className="h-40 animate-pulse rounded-2xl bg-slate-200 dark:bg-white/10" /></div>;
 
   return (
-    <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 lg:px-8">
-      <aside className="sticky top-24 hidden h-[calc(100vh-8rem)] w-64 shrink-0 rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226] lg:block">{sidebar}</aside>
+    <div className="mx-auto flex max-w-7xl gap-6 px-4 py-8 lg:px-8">
+      <aside className="sticky top-28 hidden h-[calc(100vh-9rem)] w-72 shrink-0 overflow-hidden rounded-[1.6rem] shadow-xl shadow-[#073B35]/20 lg:block">{sidebar}</aside>
       <div className="min-w-0 flex-1">
-        <div className="mb-5 flex items-center gap-3 lg:hidden">
-          <button onClick={() => setOpen(!open)} aria-label="Toggle dashboard menu" className="rounded-lg border border-teal-950/15 dark:border-white/15 p-2">{open ? <X size={18} /> : <Menu size={18} />}</button>
+        <div className="mb-6 flex items-center gap-3 lg:hidden">
+          <button onClick={() => setOpen(!open)} aria-label="Toggle dashboard menu" className="surface rounded-xl p-2.5 shadow-sm">{open ? <X size={18} /> : <Menu size={18} />}</button>
           <h1 className="font-serif text-2xl font-semibold">{title}</h1>
         </div>
-        <h1 className="mb-5 hidden font-serif text-3xl font-semibold lg:block">{title}</h1>
-        {open && <div className="mb-5 rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226] lg:hidden">{sidebar}</div>}
+        <h1 className="mb-7 hidden font-serif text-[2.1rem] leading-tight font-semibold lg:block">{title}</h1>
+        {open && <div className="mb-6 overflow-hidden rounded-[1.4rem] shadow-lg lg:hidden">{sidebar}</div>}
         {children}
       </div>
     </div>
@@ -141,15 +145,46 @@ export function StatCards({ stats }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {stats.map((s) => (
-        <div key={s.label} className="rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226] p-5">
-          <p className="text-sm text-slate-500 dark:text-slate-400">{s.label}</p>
-          <p className="mt-1 font-serif text-3xl font-bold">{s.value}</p>
+        <div key={s.label} className="surface group rounded-[1.3rem] p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-muted">{s.label}</p>
+              <p className="mt-2 font-serif text-[2.1rem] leading-none font-bold text-[#073B35] dark:text-white">{s.value}</p>
+              {s.hint && <p className="mt-2 text-xs font-medium text-muted">{s.hint}</p>}
+            </div>
+            {s.icon && (
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#DDE9E2] text-[#073B35] transition group-hover:bg-[#D9A441] group-hover:text-[#172B28] dark:bg-white/10 dark:text-[#D9A441]">
+                <s.icon size={20} />
+              </span>
+            )}
+          </div>
         </div>
       ))}
     </div>
   );
 }
 
-export const inputCls = "w-full rounded-lg border border-teal-950/15 dark:border-white/15 bg-white dark:bg-white/5 px-3.5 py-2.5 text-sm outline-none focus:border-[#0e5941] dark:focus:border-[#e8a020]";
-export const btnPrimary = "rounded-lg bg-[#0e5941] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0b4634] disabled:opacity-60";
-export const btnGhost = "rounded-lg border border-teal-950/15 dark:border-white/15 px-4 py-2 text-sm font-semibold hover:bg-teal-950/5 dark:hover:bg-white/10 disabled:opacity-60";
+// Real-data distribution bar (values must come from API responses, never invented).
+export function DistributionBar({ segments, total }) {
+  if (!total) return <p className="text-sm text-muted">No data yet.</p>;
+  return (
+    <div>
+      <div className="flex h-3.5 overflow-hidden rounded-full bg-[#DDE9E2] dark:bg-white/10" role="img" aria-label={segments.map((s) => `${s.label} ${s.value}`).join(", ")}>
+        {segments.filter((s) => s.value > 0).map((s) => (
+          <div key={s.label} style={{ width: `${(s.value / total) * 100}%` }} className={s.className} />
+        ))}
+      </div>
+      <div className="mt-3.5 flex flex-wrap gap-x-5 gap-y-1.5">
+        {segments.map((s) => (
+          <span key={s.label} className="inline-flex items-center gap-1.5 text-xs font-bold text-muted">
+            <span className={`h-2.5 w-2.5 rounded-full ${s.dot}`} aria-hidden="true" /> {s.label}: {s.value}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export const inputCls = "w-full rounded-xl border border-[#073B35]/15 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-3 text-sm font-medium outline-none focus:border-[#0B5146] dark:focus:border-[#D9A441] transition";
+export const btnPrimary = "rounded-full bg-[#073B35] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#0B5146] hover:-translate-y-0.5 disabled:opacity-60";
+export const btnGhost = "rounded-full surface px-5 py-2.5 text-sm font-bold shadow-sm transition hover:border-[#0B5146]/40 disabled:opacity-60";

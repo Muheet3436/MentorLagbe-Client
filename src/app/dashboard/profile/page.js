@@ -35,19 +35,22 @@ function ProfileInner() {
   return (
     <DashboardShell expectedRole={null} title="My Profile">
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226] p-6">
-          {user?.image ? (
-            <Image src={user.image} alt={user.name} width={72} height={72} unoptimized className="h-[72px] w-[72px] rounded-full object-cover" />
-          ) : (
-            <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#0e5941] text-white"><User size={30} /></span>
-          )}
-          <div>
-            <p className="font-serif text-2xl font-semibold">{user?.name || "Loading…"}</p>
-            <p className="text-sm text-slate-500">{user?.email}</p>
-            <div className="mt-2 flex gap-2"><StatusBadge value={role} /><StatusBadge value={user?.plan || "free"} /></div>
+        <div className="surface overflow-hidden rounded-[1.6rem] shadow-sm">
+          <div className="texture-grid h-24 bg-[#073B35]" aria-hidden="true" />
+          <div className="flex flex-wrap items-center gap-5 px-7 pb-7">
+            {user?.image ? (
+              <Image src={user.image} alt={user.name} width={96} height={96} unoptimized className="-mt-12 h-24 w-24 rounded-full object-cover ring-4 ring-white dark:ring-[#0C2E29] shadow-lg" />
+            ) : (
+              <span className="-mt-12 flex h-24 w-24 items-center justify-center rounded-full bg-[#073B35] text-[#D9A441] ring-4 ring-white dark:ring-[#0C2E29] shadow-lg"><User size={38} /></span>
+            )}
+            <div className="pt-2">
+              <p className="font-serif text-3xl font-semibold">{user?.name || "Loading…"}</p>
+              <p className="mt-0.5 text-sm font-medium text-muted">{user?.email}</p>
+              <div className="mt-2.5 flex gap-2"><StatusBadge value={role} /><StatusBadge value={user?.plan || "free"} /></div>
+            </div>
           </div>
         </div>
-        <form onSubmit={handle} className="space-y-4 rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226] p-6">
+        <form onSubmit={handle} className="surface space-y-4 rounded-[1.6rem] p-7 shadow-sm">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-sm font-medium" htmlFor="name">Name</label>
