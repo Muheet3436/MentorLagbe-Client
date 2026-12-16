@@ -1,208 +1,77 @@
-
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter();
-
+  const searchParams = useSearchParams();
+  const defaultRole = searchParams.get("role") === "tutor" ? "tutor" : "student";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [photoURL, setPhotoURL] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [role, setRole] = useState(defaultRole);
   const [loading, setLoading] = useState(false);
 
-  const validatePassword = () => {
-    if (password.length < 6) {
-      return "Password must be at least 6 characters long.";
-    }
-
-    if (!/[A-Z]/.test(password)) {
-      return "Password must contain an uppercase letter.";
-    }
-
-    if (!/[a-z]/.test(password)) {
-      return "Password must contain a lowercase letter.";
-    }
-
-    return "";
-  };
-
-  const handleRegister = async (e) => {
+  async function handleRegister(e) {
     e.preventDefault();
-    setMessage("");
-
-    const validationError = validatePassword();
-
-    if (validationError) {
-      setMessage(validationError);
-      return;
-    }
-
+    if (password.length < 6) return toast.error("Password must be at least 6 characters long.");
+    if (!/[A-Z]/.test(password)) return toast.error("Password must contain an uppercase letter.");
+    if (!/[a-z]/.test(password)) return toast.error("Password must contain a lowercase letter.");
     setLoading(true);
-
     try {
       const { error } = await authClient.signUp.email({
-        name,
-        email,
-        password,
-        image: photoURL,
-        callbackURL: "/",
+        name, email, password, role,
+        callbackURL: role === "tutor" ? "/dashboard/tutor" : "/dashboard/student",
       });
-
-      if (error) {
-        setMessage(error.message || "Registration failed.");
-        return;
-      }
-
+      if (error) return toast.error(error.message || "Registration failed.");
+      toast.success("Account created. Please log in.");
       router.push("/login?registered=true");
     } catch {
-      setMessage("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
+      toast.error("Something went wrong. Please try again.");
+    } finally { setLoading(false); }
+  }
 
-  const handleGoogleRegister = async () => {
-    setMessage("");
-
-    try {
-      await authClient.signIn.social({
-        provider: "google",
-        callbackURL: "/",
-      });
-    } catch {
-      setMessage("Google registration failed. Please try again.");
-    }
-  };
+  const inputCls = "w-full rounded-lg border border-teal-950/15 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-3 text-sm outline-none focus:border-[#0e5941]";
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#f5f3ed] px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
-        <div className="mb-8 text-center">
-          <Link href="/" className="text-3xl font-bold text-emerald-800">
-            BookNook
-          </Link>
-
-          <h1 className="mt-5 text-2xl font-bold text-gray-900">
-            Create Your Account
-          </h1>
-
-          <p className="mt-2 text-sm text-gray-500">
-            Join BookNook and discover your next favorite book.
-          </p>
-        </div>
-
-        {message && (
-          <div className="mb-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-            {message}
-          </div>
-        )}
-
-        <form onSubmit={handleRegister} className="space-y-4">
+    <main className="mx-auto flex min-h-[70vh] max-w-md items-center px-4 py-12">
+      <div className="w-full rounded-2xl border border-teal-950/10 dark:border-white/10 bg-white dark:bg-[#0e2226] p-8 shadow-sm">
+        <h1 className="font-serif text-3xl font-bold">Create your account</h1>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Join MentorLagbe as a student or a tutor.</p>
+        <form onSubmit={handleRegister} className="mt-6 space-y-4">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Full Name
-            </label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your full name"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-emerald-600"
-            />
+            <label className="mb-1.5 block text-sm font-medium" htmlFor="name">Full Name</label>
+            <input id="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" className={inputCls} />
           </div>
-
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Email Address
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-emerald-600"
-            />
+            <label className="mb-1.5 block text-sm font-medium" htmlFor="email">Email</label>
+            <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} />
           </div>
-
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Photo URL
-            </label>
-            <input
-              type="url"
-              required
-              value={photoURL}
-              onChange={(e) => setPhotoURL(e.target.value)}
-              placeholder="https://example.com/photo.jpg"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-emerald-600"
-            />
+            <label className="mb-1.5 block text-sm font-medium" htmlFor="password">Password</label>
+            <input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" className={inputCls} />
           </div>
-
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Create a password"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-emerald-600"
-            />
-            <p className="mt-2 text-xs text-gray-500">
-              Minimum 6 characters, including uppercase and lowercase letters.
-            </p>
+            <label className="mb-1.5 block text-sm font-medium" htmlFor="role">I am a</label>
+            <select id="role" value={role} onChange={(e) => setRole(e.target.value)} className={inputCls}>
+              <option value="student">Student</option>
+              <option value="tutor">Tutor</option>
+            </select>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-emerald-800 py-3 font-semibold text-white transition hover:bg-emerald-900 disabled:opacity-60"
-          >
-            {loading ? "Creating account..." : "Register"}
+          <button disabled={loading} className="w-full rounded-lg bg-[#0e5941] py-3 text-sm font-semibold text-white hover:bg-[#0b4634] disabled:opacity-60">
+            {loading ? "Creating account…" : "Register"}
           </button>
         </form>
-
-        <div className="my-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-gray-200" />
-          <span className="text-sm text-gray-400">OR</span>
-          <div className="h-px flex-1 bg-gray-200" />
-        </div>
-
-        <button
-          type="button"
-          onClick={handleGoogleRegister}
-          className="w-full rounded-lg border border-gray-300 py-3 font-medium text-gray-700 transition hover:bg-gray-50"
-        >
-          Continue with Google
-        </button>
-
-        <p className="mt-7 text-center text-sm text-gray-600">
-          Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-semibold text-emerald-800 hover:underline"
-          >
-            Login
-          </Link>
-        </p>
-
-        <Link
-          href="/"
-          className="mt-5 block text-center text-sm text-gray-500 hover:text-emerald-800"
-        >
-          ← Back to Home
-        </Link>
+        <p className="mt-5 text-center text-sm text-slate-500">Already have an account? <Link href="/login" className="font-semibold text-[#0e5941] dark:text-[#e8a020] hover:underline">Login</Link></p>
       </div>
     </main>
   );
+}
+
+export default function RegisterPage() {
+  return <Suspense fallback={<div className="py-24 text-center text-sm text-slate-500">Loading…</div>}><RegisterForm /></Suspense>;
 }
