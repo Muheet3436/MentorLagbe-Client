@@ -5,10 +5,10 @@ import { MongoClient } from "mongodb";
 import { jwt } from "better-auth/plugins";
 
 const client = new MongoClient(
-  process.env.BETTER_AUTH_MONGODB_URI
+  process.env.BETTER_AUTH_MONGODB_URI || process.env.MONGODB_URI
 );
 
-const db = client.db("booknook");
+const db = client.db(process.env.DB_NAME || "booknook");
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
@@ -20,6 +20,33 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+  },
+
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "student",
+        input: true,
+      },
+      plan: {
+        type: "string",
+        required: false,
+        defaultValue: "free",
+        input: false,
+      },
+      phone: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      bio: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+    },
   },
 
   socialProviders: {
