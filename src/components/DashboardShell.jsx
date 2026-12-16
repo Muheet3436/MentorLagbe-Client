@@ -97,7 +97,7 @@ export default function DashboardShell({ expectedRole, title, children }) {
   const { appUser, loading } = useAppUser(expectedRole);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const nav = NAV[expectedRole] || [];
+  const nav = NAV[appUser?.role || expectedRole] || NAV.student;
 
   const sidebar = (
     <div className="flex h-full flex-col gap-1 p-4">
