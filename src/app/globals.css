@@ -28,6 +28,14 @@ body {
   color: #12272a;
 }
 
+:focus-visible {
+  outline: 2px solid #0e5941;
+  outline-offset: 2px;
+}
+.dark :focus-visible {
+  outline-color: #e8a020;
+}
+
 input, select, textarea {
   color-scheme: light;
 }
