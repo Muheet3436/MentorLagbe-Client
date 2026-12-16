@@ -29,7 +29,7 @@ Production: `npm run build && npm start` (Vercel recommended).
 | `BETTER_AUTH_SECRET` | BetterAuth secret (same value as server) |
 | `BETTER_AUTH_URL` | Public URL of this app, e.g. `http://localhost:3000` |
 | `BETTER_AUTH_MONGODB_URI` / `MONGODB_URI` | MongoDB Atlas connection string |
-| `DB_NAME` | Database name (existing deployment: `booknook`) |
+| `DB_NAME` | Must be `mentorlagbe` (app fails fast otherwise) |
 | `NEXT_PUBLIC_API_URL` | Express server base URL |
 | `NEXT_PUBLIC_BETTER_AUTH_URL` | BetterAuth base URL for the browser client |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key (checkout itself is server-created) |

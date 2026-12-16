@@ -8,7 +8,15 @@ const client = new MongoClient(
   process.env.BETTER_AUTH_MONGODB_URI || process.env.MONGODB_URI
 );
 
-const db = client.db(process.env.DB_NAME || "booknook");
+// MentorLagbe must always use the `mentorlagbe` database (never the legacy `booknook` DB).
+const DB_NAME = process.env.DB_NAME || "mentorlagbe";
+if (DB_NAME !== "mentorlagbe") {
+  throw new Error(`Invalid DB_NAME "${DB_NAME}": MentorLagbe requires DB_NAME=mentorlagbe.`);
+}
+
+const db = client.db(DB_NAME);
+console.log("Application: MentorLagbe");
+console.log(`BetterAuth Database: ${DB_NAME}`);
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
