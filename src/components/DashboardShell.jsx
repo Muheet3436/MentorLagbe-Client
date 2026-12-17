@@ -149,7 +149,7 @@ export default function DashboardShell({ expectedRole, title, children }) {
 
   return (
     <div className="mx-auto flex max-w-7xl gap-6 px-4 py-8 lg:px-8">
-      <aside className="sticky top-28 hidden h-[calc(100vh-9rem)] w-72 shrink-0 overflow-hidden rounded-[1.6rem] shadow-xl shadow-[#073B35]/20 lg:block">{sidebar}</aside>
+      <aside className="sticky top-28 hidden h-[calc(100vh-9rem)] w-64 shrink-0 overflow-hidden rounded-[1.6rem] shadow-xl shadow-[#073B35]/20 lg:block xl:w-72">{sidebar}</aside>
       <div className="min-w-0 flex-1">
         <div className="mb-6 flex items-center gap-3 lg:hidden">
           <button onClick={() => setOpen(!open)} aria-label="Toggle dashboard menu" className="surface rounded-xl p-2.5 shadow-sm">{open ? <X size={18} /> : <Menu size={18} />}</button>

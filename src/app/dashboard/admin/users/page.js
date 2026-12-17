@@ -58,36 +58,34 @@ export default function AdminUsersPage() {
       </div>
       {loading ? <div className="h-32 animate-pulse rounded-2xl bg-slate-200 dark:bg-white/10" /> : (
         <>
-          <div className="surface overflow-x-auto rounded-[1.4rem] shadow-sm">
-            <table className="w-full min-w-[820px] text-left text-sm">
+          <div className="surface max-w-full overflow-x-auto rounded-[1.4rem] shadow-sm">
+            <table className="w-full min-w-[680px] text-left text-sm">
               <thead><tr className="border-b border-[#073B35]/10 dark:border-white/10 text-muted">
-                <th className="px-5 py-3.5 font-semibold">User</th><th className="px-5 py-3.5 font-semibold">Role</th><th className="px-5 py-3.5 font-semibold">Plan</th><th className="px-5 py-3.5 font-semibold">Status</th><th className="px-5 py-3.5 font-semibold">Phone</th><th className="px-5 py-3.5 font-semibold">Joined</th><th className="px-5 py-3.5 font-semibold">Set role</th><th className="px-5 py-3.5 text-right font-semibold">Actions</th>
+                <th className="px-4 py-3.5 font-semibold">User</th><th className="px-4 py-3.5 font-semibold">Role</th><th className="px-4 py-3.5 font-semibold">Plan</th><th className="px-4 py-3.5 font-semibold">Status</th><th className="px-4 py-3.5 font-semibold">Set role</th><th className="sticky right-0 z-10 bg-[#EFF4F0] px-4 py-3.5 text-right font-semibold shadow-[-8px_0_16px_rgba(7,59,53,0.08)] dark:bg-[#0C2E29]">Actions</th>
               </tr></thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u._id} className={`border-b border-slate-100 dark:border-white/5 last:border-0 ${u.isDisabled ? "opacity-70" : ""}`}>
-                    <td className="px-5 py-3.5"><span className="font-bold">{u.name || "—"}</span><p className="text-xs text-muted">{u.email}</p>{u.bio && <p className="mt-0.5 max-w-xs truncate text-xs text-muted">{u.bio}</p>}</td>
-                    <td className="px-5 py-3.5"><StatusBadge value={u.role} /></td>
-                    <td className="px-5 py-3.5"><StatusBadge value={u.plan} /></td>
-                    <td className="px-5 py-3.5">
+                    <td className="max-w-[210px] px-4 py-3.5"><span className="block truncate font-bold">{u.name || "—"}</span><p className="truncate text-xs text-muted">{u.email}</p>{u.bio && <p className="mt-0.5 max-w-[190px] truncate text-xs text-muted">{u.bio}</p>}</td>
+                    <td className="whitespace-nowrap px-4 py-3.5"><StatusBadge value={u.role} /></td>
+                    <td className="whitespace-nowrap px-4 py-3.5"><StatusBadge value={u.plan} /></td>
+                    <td className="whitespace-nowrap px-4 py-3.5">
                       {u.isDisabled
                         ? <span className="inline-block rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700 dark:bg-red-950 dark:text-red-300">Removed</span>
                         : <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Active</span>}
                     </td>
-                    <td className="px-5 py-3.5">{u.phone || "—"}</td>
-                    <td className="px-5 py-3.5">{formatDate(u.createdAt)}</td>
-                    <td className="px-5 py-3.5">
+                    <td className="whitespace-nowrap px-4 py-3.5">
                       <select value={u.role} onChange={(e) => changeRole(u._id, e.target.value)} disabled={u.isDisabled} className="rounded-lg border border-[#073B35]/15 dark:border-white/15 bg-white dark:bg-white/5 px-2 py-1.5 text-xs font-bold disabled:opacity-50" aria-label={`Set role for ${u.email}`}>
                         <option value="student">Student</option><option value="tutor">Tutor</option><option value="admin">Admin</option>
                       </select>
                     </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button onClick={() => setViewing(u)} className="inline-flex items-center gap-1.5 rounded-full surface px-3 py-1.5 text-xs font-bold shadow-sm transition hover:border-[#0B5146]/40" aria-label={`View profile of ${u.email}`}>
-                          <Eye size={14} /> View Profile
+                    <td className="sticky right-0 z-10 whitespace-nowrap bg-white px-4 py-3.5 shadow-[-8px_0_16px_rgba(7,59,53,0.08)] dark:bg-[#0C2E29]">
+                      <div className="flex flex-nowrap items-center justify-end gap-1.5">
+                        <button onClick={() => setViewing(u)} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full surface px-2.5 py-1.5 text-xs font-bold shadow-sm transition hover:border-[#0B5146]/40" aria-label={`View profile of ${u.email}`}>
+                          <Eye size={14} /> View
                         </button>
                         {!u.isDisabled && u.role !== "admin" ? (
-                          <button onClick={() => setRemoving(u)} className="inline-flex items-center gap-1.5 rounded-full border border-red-200 dark:border-red-900 px-3 py-1.5 text-xs font-bold text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/40" aria-label={`Remove user ${u.email}`}>
+                          <button onClick={() => setRemoving(u)} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-red-200 dark:border-red-900 px-2.5 py-1.5 text-xs font-bold text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/40" aria-label={`Remove user ${u.email}`}>
                             <Trash2 size={14} /> Remove
                           </button>
                         ) : (
@@ -97,7 +95,7 @@ export default function AdminUsersPage() {
                     </td>
                   </tr>
                 ))}
-                {!users.length && <tr><td colSpan={8} className="px-5 py-10 text-center text-muted">No users match your filters.</td></tr>}
+                {!users.length && <tr><td colSpan={6} className="px-5 py-10 text-center text-muted">No users match your filters.</td></tr>}
               </tbody>
             </table>
           </div>
