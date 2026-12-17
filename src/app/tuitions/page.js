@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import TuitionCard from "@/components/TuitionCard";
 import { apiFetch } from "@/lib/api";
@@ -10,48 +10,11 @@ const inputCls = "w-full rounded-xl border border-[#073B35]/15 dark:border-white
 const SUBJECTS = ["Mathematics", "Physics", "Chemistry", "Biology", "Programming", "IELTS", "English", "ICT", "Accounting", "Economics"];
 const LEVELS = ["Class 1-5", "Class 6-8", "Class 9-10", "Class 11-12", "University", "IELTS / Adults"];
 
-function BrowseTuitions() {
+function BrowseTuitionsInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [subject, setSubject] = useState(searchParams.get("subject") || "");
-  const searchTimerRef = useRef(null);
-
-  // URL is the source of truth for search/subject: whenever the query string
-  // changes (e.g. a footer Popular Subjects link while already on /tuitions,
-  // which soft-navigates without remounting this component), re-sync state
-  // and reset pagination. Without this, useState initializers keep the
-  // previous subject forever.
-  const urlSearch = searchParams.get("search") || "";
-  const urlSubject = searchParams.get("subject") || "";
-  useEffect(() => {
-    setSearch(urlSearch);
-    setSubject(urlSubject);
-    setPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync only when URL params change
-  }, [urlSearch, urlSubject]);
-
-  // Write filter changes back to the URL (replace, no scroll, no history spam).
-  const syncUrl = (next) => {
-    const params = new URLSearchParams();
-    const s = next.search !== undefined ? next.search : search;
-    const sub = next.subject !== undefined ? next.subject : subject;
-    if (s.trim()) params.set("search", s.trim());
-    if (sub) params.set("subject", sub);
-    const qs = params.toString();
-    router.replace(qs ? `/tuitions?${qs}` : "/tuitions", { scroll: false });
-  };
-  const handleSubject = (v) => { setSubject(v); setPage(1); syncUrl({ subject: v }); };
-  const handleSearch = (v) => {
-    setSearch(v);
-    setPage(1);
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-    searchTimerRef.current = setTimeout(() => syncUrl({ search: v }), 300);
-  };
-  const clearAll = () => {
-    setSearch(""); setSubject(""); setClassLevel(""); setMode(""); setPage(1);
-    router.replace("/tuitions", { scroll: false });
-  };
   const [classLevel, setClassLevel] = useState("");
   const [mode, setMode] = useState("");
   const [page, setPage] = useState(1);
@@ -60,7 +23,30 @@ function BrowseTuitions() {
   const [error, setError] = useState("");
   const [mobileFilters, setMobileFilters] = useState(false);
 
-  useEffect(() => () => { if (searchTimerRef.current) clearTimeout(searchTimerRef.current); }, []);
+  // URL is the source of truth for search/subject. Local edits write back to
+  // the URL (replace); external URL changes (footer subject links) remount
+  // this component via key={subject} in the wrapper below, reinitializing
+  // filter state from the new URL with pagination back at page 1.
+  const syncUrl = (nextSearch, nextSubject) => {
+    const params = new URLSearchParams();
+    if (nextSearch.trim()) params.set("search", nextSearch.trim());
+    if (nextSubject) params.set("subject", nextSubject);
+    const qs = params.toString();
+    router.replace(qs ? `/tuitions?${qs}` : "/tuitions", { scroll: false });
+  };
+  const handleSubject = (v) => { setSubject(v); setPage(1); syncUrl(search, v); };
+  const handleSearch = (v) => { setSearch(v); setPage(1); };
+  const clearAll = () => {
+    setSearch(""); setSubject(""); setClassLevel(""); setMode(""); setPage(1);
+    router.replace("/tuitions", { scroll: false });
+  };
+
+  // Debounced URL sync for typed search text (cleanup clears pending writes).
+  useEffect(() => {
+    const t = setTimeout(() => syncUrl(search, subject), 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync when search text changes
+  }, [search]);
 
   useEffect(() => {
     const params = new URLSearchParams({ page: String(page), limit: "9" });
@@ -199,6 +185,15 @@ function BrowseTuitions() {
       </div>
     </main>
   );
+}
+
+function BrowseTuitions() {
+  const searchParams = useSearchParams();
+  // Remount (reinitialize filter state from the URL) whenever the subject
+  // query param changes — e.g. footer Popular Subjects links clicked while
+  // already on /tuitions, which soft-navigates without remounting by default.
+  const subjectKey = searchParams.get("subject") || "";
+  return <BrowseTuitionsInner key={subjectKey} />;
 }
 
 export default function TuitionsPage() {
