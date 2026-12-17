@@ -35,6 +35,15 @@ function ApplicantsInner() {
     } catch (e) { toast.error(e.message); }
   }
 
+  async function removeFromBatch(app) {
+    if (!confirm(`Remove ${app.studentName} from “${app.tuitionTitle}”? Their account stays active; only this batch application is withdrawn.`)) return;
+    try {
+      const d = await apiFetch(`/api/applications/tutor/${app._id}`, { auth: true, method: "DELETE" });
+      toast.success(d.message || "Student removed from this tuition batch.");
+      load();
+    } catch (e) { toast.error(e.message); }
+  }
+
   return (
     <DashboardShell expectedRole="tutor" title="Applicants">
       <div className="mb-5 grid gap-3 sm:grid-cols-2">
@@ -66,6 +75,8 @@ function ApplicantsInner() {
                         <button onClick={() => decide(a._id, "accepted")} className="rounded-lg bg-[#0B5146] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#073B35]">Accept</button>
                         <button onClick={() => decide(a._id, "rejected")} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">Reject</button>
                       </div>
+                    ) : a.status === "accepted" ? (
+                      <button onClick={() => removeFromBatch(a)} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">Remove from Batch</button>
                     ) : <span className="text-xs capitalize text-slate-500">{a.status}</span>}
                   </td>
                 </tr>

@@ -54,6 +54,22 @@ export const auth = betterAuth({
         },
       },
     },
+    session: {
+      create: {
+        // Disabled (admin-removed) accounts cannot start a new session via
+        // email/password or Google OAuth.
+        before: async (session) => {
+          try {
+            const { ObjectId } = await import("mongodb");
+            const candidates = [session.userId];
+            try { candidates.push(new ObjectId(String(session.userId))); } catch { /* ignore */ }
+            const user = await db.collection("user").findOne({ _id: { $in: candidates } });
+            if (user?.isDisabled === true) return false;
+          } catch { /* lookup failure must not break legitimate logins */ }
+          return undefined;
+        },
+      },
+    },
   },
 
   user: {
@@ -81,6 +97,12 @@ export const auth = betterAuth({
         required: false,
         defaultValue: "",
         input: true,
+      },
+      isDisabled: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
       },
     },
   },
