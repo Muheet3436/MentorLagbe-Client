@@ -60,6 +60,9 @@ function RegisterForm() {
         callbackURL: role === "tutor" ? "/dashboard/tutor" : "/dashboard/student",
       });
       if (error) return toast.error(error.message || "Registration failed.");
+      // Clear sensitive form state so nothing from this registration can
+      // leak into a later login attempt in the same session.
+      setName(""); setEmail(""); setPassword("");
       toast.success("Account created. Please log in.");
       router.push("/login?registered=true");
     } catch {
@@ -98,16 +101,16 @@ function RegisterForm() {
             </div>
             <div>
               <label className="mb-2 block text-sm font-bold" htmlFor="name">Full Name</label>
-              <input id="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" className={inputCls} autoComplete="name" />
+              <input id="name" name="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" className={inputCls} autoComplete="name" />
             </div>
             <div>
               <label className="mb-2 block text-sm font-bold" htmlFor="email">Email</label>
-              <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} autoComplete="email" />
+              <input id="email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} autoComplete="email" />
             </div>
             <div>
               <label className="mb-2 block text-sm font-bold" htmlFor="password">Password</label>
               <div className="relative">
-                <input id="password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters, with upper & lower case" className={`${inputCls} pr-12`} autoComplete="new-password" />
+                <input id="password" name="password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters, with upper & lower case" className={`${inputCls} pr-12`} autoComplete="new-password" />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted hover:text-[#073B35] dark:hover:text-white transition">
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>

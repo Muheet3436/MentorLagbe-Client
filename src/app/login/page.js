@@ -68,6 +68,7 @@ function LoginForm() {
         toast.error("Login could not be verified. Please try again.");
         return;
       }
+      setPassword(""); // never retain submitted passwords in component state
       toast.success("Logged in successfully.");
       let target = "/dashboard/student";
       try {
@@ -96,12 +97,12 @@ function LoginForm() {
           <form onSubmit={handleLogin} className="mt-8 space-y-5">
             <div>
               <label className="mb-2 block text-sm font-bold" htmlFor="email">Email</label>
-              <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} autoComplete="email" />
+              <input id="email" name="username" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} autoComplete="username" />
             </div>
             <div>
               <label className="mb-2 block text-sm font-bold" htmlFor="password">Password</label>
               <div className="relative">
-                <input id="password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" className={`${inputCls} pr-12`} autoComplete="current-password" />
+                <input id="password" name="password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" className={`${inputCls} pr-12`} autoComplete="current-password" />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted hover:text-[#073B35] dark:hover:text-white transition">
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
