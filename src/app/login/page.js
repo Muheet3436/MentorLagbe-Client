@@ -110,6 +110,29 @@ function LoginForm() {
               {loading ? "Logging in…" : "Login"}
             </button>
           </form>
+          <div className="my-6 flex items-center gap-4" aria-hidden="true">
+            <span className="h-px flex-1 bg-[#073B35]/12 dark:bg-white/15" />
+            <span className="text-xs font-bold uppercase tracking-wider text-muted">or</span>
+            <span className="h-px flex-1 bg-[#073B35]/12 dark:bg-white/15" />
+          </div>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={async () => {
+              setLoading(true);
+              try {
+                await authClient.signIn.social({ provider: "google", callbackURL: "/dashboard/onboarding" });
+              } catch {
+                toast.error("Google sign-in could not be started. Please try again or use email login.");
+                setLoading(false);
+              }
+            }}
+            className="surface flex w-full items-center justify-center gap-3 rounded-full py-3.5 text-sm font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:shadow disabled:opacity-60"
+          >
+            <span aria-hidden="true" className="bg-gradient-to-r from-[#EA4335] via-[#FBBC05] to-[#4285F4] bg-clip-text text-lg font-black leading-none text-transparent">G</span>
+            Continue with Google
+          </button>
+          <p className="mt-3.5 text-center text-xs text-muted">New here? You will choose Student or Tutor right after Google sign-in.</p>
           <p className="mt-7 text-center text-sm text-muted">New to MentorLagbe? <Link href="/register" className="font-extrabold text-[#0B5146] dark:text-[#D9A441] hover:underline">Create an account</Link></p>
         </div>
       </div>

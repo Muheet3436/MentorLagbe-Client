@@ -16,21 +16,43 @@ export function useAppUser(expectedRole) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Loading state: never redirect while the session is unresolved, and never
+    // treat a stale/null client session store as "logged out". The backend
+    // (/api/me with a fresh JWT) is the authority; a direct getSession() check
+    // is the fallback before any redirect to /login.
     if (isPending) return;
-    if (!session?.user) { router.replace("/login"); return; }
+    let cancelled = false;
     (async () => {
+      const applyUser = (user) => {
+        setAppUser(user);
+        if (expectedRole && user.role !== expectedRole) {
+          toast.error("You do not have access to this dashboard.");
+          router.replace(user.role === "admin" ? "/dashboard/admin" : user.role === "tutor" ? "/dashboard/tutor" : "/dashboard/student");
+        }
+      };
       try {
         const data = await apiFetch("/api/me", { auth: true });
-        setAppUser(data.user);
-        if (expectedRole && data.user.role !== expectedRole) {
-          toast.error("You do not have access to this dashboard.");
-          router.replace(data.user.role === "admin" ? "/dashboard/admin" : data.user.role === "tutor" ? "/dashboard/tutor" : "/dashboard/student");
-        }
+        if (!cancelled) applyUser(data.user);
       } catch (e) {
-        toast.error(e.message || "Failed to load your profile.");
-        if (/token|login/i.test(e.message)) router.replace("/login");
-      } finally { setLoading(false); }
+        const session = await authClient.getSession().catch(() => null);
+        if (cancelled) return;
+        if (session?.data?.user) {
+          // Session is genuinely valid — the API call failed transiently
+          // (e.g. token fetch). Retry once; do NOT bounce to /login.
+          try {
+            const data = await apiFetch("/api/me", { auth: true });
+            if (!cancelled) applyUser(data.user);
+          } catch {
+            if (!cancelled) toast.error("Could not verify your session. Please refresh the page.");
+          }
+        } else {
+          router.replace("/login");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     })();
+    return () => { cancelled = true; };
   }, [isPending, session?.user, expectedRole, router]);
 
   return { appUser, loading, sessionUser: session?.user };
