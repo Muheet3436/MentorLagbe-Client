@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import TuitionCard from "@/components/TuitionCard";
 import { apiFetch } from "@/lib/api";
 import { Search, BookOpen, SlidersHorizontal, X, ChevronLeft, ChevronRight } from "lucide-react";
@@ -11,9 +11,47 @@ const SUBJECTS = ["Mathematics", "Physics", "Chemistry", "Biology", "Programming
 const LEVELS = ["Class 1-5", "Class 6-8", "Class 9-10", "Class 11-12", "University", "IELTS / Adults"];
 
 function BrowseTuitions() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [subject, setSubject] = useState(searchParams.get("subject") || "");
+  const searchTimerRef = useRef(null);
+
+  // URL is the source of truth for search/subject: whenever the query string
+  // changes (e.g. a footer Popular Subjects link while already on /tuitions,
+  // which soft-navigates without remounting this component), re-sync state
+  // and reset pagination. Without this, useState initializers keep the
+  // previous subject forever.
+  const urlSearch = searchParams.get("search") || "";
+  const urlSubject = searchParams.get("subject") || "";
+  useEffect(() => {
+    setSearch(urlSearch);
+    setSubject(urlSubject);
+    setPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync only when URL params change
+  }, [urlSearch, urlSubject]);
+
+  // Write filter changes back to the URL (replace, no scroll, no history spam).
+  const syncUrl = (next) => {
+    const params = new URLSearchParams();
+    const s = next.search !== undefined ? next.search : search;
+    const sub = next.subject !== undefined ? next.subject : subject;
+    if (s.trim()) params.set("search", s.trim());
+    if (sub) params.set("subject", sub);
+    const qs = params.toString();
+    router.replace(qs ? `/tuitions?${qs}` : "/tuitions", { scroll: false });
+  };
+  const handleSubject = (v) => { setSubject(v); setPage(1); syncUrl({ subject: v }); };
+  const handleSearch = (v) => {
+    setSearch(v);
+    setPage(1);
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    searchTimerRef.current = setTimeout(() => syncUrl({ search: v }), 300);
+  };
+  const clearAll = () => {
+    setSearch(""); setSubject(""); setClassLevel(""); setMode(""); setPage(1);
+    router.replace("/tuitions", { scroll: false });
+  };
   const [classLevel, setClassLevel] = useState("");
   const [mode, setMode] = useState("");
   const [page, setPage] = useState(1);
@@ -21,6 +59,8 @@ function BrowseTuitions() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [mobileFilters, setMobileFilters] = useState(false);
+
+  useEffect(() => () => { if (searchTimerRef.current) clearTimeout(searchTimerRef.current); }, []);
 
   useEffect(() => {
     const params = new URLSearchParams({ page: String(page), limit: "9" });
@@ -36,10 +76,10 @@ function BrowseTuitions() {
 
   const resetPage = (fn) => (v) => { fn(v); setPage(1); };
   const chips = [
-    subject && { label: subject, clear: () => resetPage(setSubject)("") },
+    subject && { label: subject, clear: () => handleSubject("") },
     classLevel && { label: classLevel, clear: () => resetPage(setClassLevel)("") },
     mode && { label: mode, clear: () => resetPage(setMode)("") },
-    search.trim() && { label: `“${search.trim()}”`, clear: () => resetPage(setSearch)("") },
+    search.trim() && { label: `“${search.trim()}”`, clear: () => handleSearch("") },
   ].filter(Boolean);
 
   const renderFilters = (sfx) => (
@@ -48,12 +88,12 @@ function BrowseTuitions() {
         <label htmlFor={`browse-search${sfx}`} className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-muted">Search</label>
         <div className="relative">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-          <input id={`browse-search${sfx}`} value={search} onChange={(e) => resetPage(setSearch)(e.target.value)} placeholder="Title or subject…" className={`${inputCls} pl-10`} />
+          <input id={`browse-search${sfx}`} value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Title or subject…" className={`${inputCls} pl-10`} />
         </div>
       </div>
       <div>
         <label htmlFor={`browse-subject${sfx}`} className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-muted">Subject</label>
-        <select id={`browse-subject${sfx}`} value={subject} onChange={(e) => resetPage(setSubject)(e.target.value)} className={inputCls}>
+        <select id={`browse-subject${sfx}`} value={subject} onChange={(e) => handleSubject(e.target.value)} className={inputCls}>
           <option value="">All Subjects</option>
           {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
         </select>
@@ -79,7 +119,7 @@ function BrowseTuitions() {
         </div>
       </div>
       {chips.length > 0 && (
-        <button onClick={() => { setSearch(""); setSubject(""); setClassLevel(""); setMode(""); setPage(1); }} className="text-sm font-bold text-[#0B5146] dark:text-[#D9A441] hover:underline">
+        <button onClick={clearAll} className="text-sm font-bold text-[#0B5146] dark:text-[#D9A441] hover:underline">
           Clear all filters
         </button>
       )}
@@ -152,7 +192,7 @@ function BrowseTuitions() {
               <BookOpen className="mx-auto text-[#0B5146] dark:text-[#D9A441]" size={38} />
               <p className="mt-4 font-serif text-2xl font-semibold">No tuitions match your filters</p>
               <p className="mx-auto mt-2 max-w-sm text-sm text-muted">Try a different subject or class level — new approved batches are added regularly.</p>
-              <button onClick={() => { setSearch(""); setSubject(""); setClassLevel(""); setMode(""); setPage(1); }} className="mt-6 rounded-full bg-[#073B35] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0B5146]">Clear all filters</button>
+              <button onClick={clearAll} className="mt-6 rounded-full bg-[#073B35] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0B5146]">Clear all filters</button>
             </div>
           )}
         </section>
