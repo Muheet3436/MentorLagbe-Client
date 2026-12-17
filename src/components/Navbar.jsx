@@ -39,8 +39,12 @@ export default function Navbar() {
         onSuccess: () => {
           setDropdown(false);
           toast.success("Logged out successfully.");
-          router.push("/");
-          router.refresh();
+          // Hard navigation: a full reload destroys the SPA session, the
+          // Next.js router cache, and every component's in-memory state
+          // (including any previously typed login credentials), so nothing
+          // from the last user can resurface on the Login page.
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional hard navigation after logout
+          window.location.href = "/login";
         },
       },
     });

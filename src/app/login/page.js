@@ -149,6 +149,15 @@ function LoginForm() {
   );
 }
 
+function LoginFormKeyed() {
+  const searchParams = useSearchParams();
+  // Remount (fresh state) whenever the arrival parameters change, so a
+  // previously visited login form can never restore stale credentials.
+  // The registration handoff (?email=...) is the only app-supplied prefill.
+  const navKey = `${searchParams.get("registered") || ""}|${searchParams.get("email") || ""}`;
+  return <LoginForm key={navKey} />;
+}
+
 export default function LoginPage() {
-  return <Suspense fallback={<div className="py-24 text-center text-sm font-semibold text-muted">Loading…</div>}><LoginForm /></Suspense>;
+  return <Suspense fallback={<div className="py-24 text-center text-sm font-semibold text-muted">Loading…</div>}><LoginFormKeyed /></Suspense>;
 }
