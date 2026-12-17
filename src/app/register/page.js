@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Eye, EyeOff, GraduationCap, BookOpen, Users, Star } from "lucide-react";
+import GoogleIcon from "@/components/GoogleIcon";
 import { toast } from "sonner";
 
 const inputCls = "w-full rounded-xl border border-[#073B35]/15 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-3.5 text-[0.95rem] font-medium outline-none focus:border-[#0B5146] dark:focus:border-[#D9A441] transition";
@@ -112,10 +113,38 @@ function RegisterForm() {
                 </button>
               </div>
             </div>
-            <button disabled={loading} className="w-full rounded-full bg-[#073B35] py-3.5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#0B5146] hover:-translate-y-0.5 disabled:opacity-60">
+            <button type="submit" disabled={loading} aria-busy={loading} className="w-full rounded-full bg-[#073B35] py-3.5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#0B5146] hover:-translate-y-0.5 disabled:opacity-60">
               {loading ? "Creating account…" : "Create Account"}
             </button>
           </form>
+          <div className="my-6 flex items-center gap-4" aria-hidden="true">
+            <span className="h-px flex-1 bg-[#073B35]/12 dark:bg-white/15" />
+            <span className="text-xs font-bold uppercase tracking-wider text-muted">or</span>
+            <span className="h-px flex-1 bg-[#073B35]/12 dark:bg-white/15" />
+          </div>
+          <button
+            type="button"
+            disabled={loading}
+            aria-busy={loading}
+            onClick={async () => {
+              if (loading) return;
+              setLoading(true);
+              try {
+                // Role hint travels in the OAuth callback URL only as a UI
+                // preselection. The server-verified onboarding endpoint makes
+                // the one-time, Student/Tutor-only assignment after sign-in.
+                await authClient.signIn.social({ provider: "google", callbackURL: `/dashboard/onboarding?role=${role}` });
+              } catch {
+                toast.error("Google sign-up could not be started. Please try again or use email registration.");
+                setLoading(false);
+              }
+            }}
+            className="surface flex w-full items-center justify-center gap-3 rounded-full py-3.5 text-sm font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:shadow disabled:opacity-60"
+          >
+            <GoogleIcon size={19} />
+            {loading ? "Redirecting to Google…" : "Continue with Google"}
+          </button>
+          <p className="mt-3.5 text-center text-xs text-muted">New Google accounts confirm Student or Tutor right after sign-in.</p>
           <p className="mt-7 text-center text-sm text-muted">Already have an account? <Link href="/login" className="font-extrabold text-[#0B5146] dark:text-[#D9A441] hover:underline">Login</Link></p>
         </div>
       </div>

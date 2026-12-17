@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
 import { Eye, EyeOff, GraduationCap, Star } from "lucide-react";
+import GoogleIcon from "@/components/GoogleIcon";
 import { toast } from "sonner";
 
 const inputCls = "w-full rounded-xl border border-[#073B35]/15 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-3.5 text-[0.95rem] font-medium outline-none focus:border-[#0B5146] dark:focus:border-[#D9A441] transition";
@@ -129,7 +130,7 @@ function LoginForm() {
             }}
             className="surface flex w-full items-center justify-center gap-3 rounded-full py-3.5 text-sm font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:shadow disabled:opacity-60"
           >
-            <span aria-hidden="true" className="bg-gradient-to-r from-[#EA4335] via-[#FBBC05] to-[#4285F4] bg-clip-text text-lg font-black leading-none text-transparent">G</span>
+            <GoogleIcon size={19} />
             Continue with Google
           </button>
           <p className="mt-3.5 text-center text-xs text-muted">New here? You will choose Student or Tutor right after Google sign-in.</p>

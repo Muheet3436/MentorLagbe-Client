@@ -2,19 +2,23 @@
 
 // First-time Google sign-in onboarding: pick Student or Tutor exactly once.
 // Existing/confirmed users are sent straight to their role dashboard.
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
 import { BookOpen, Users, GraduationCap, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-export default function OnboardingPage() {
+function OnboardingInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: session, isPending } = authClient.useSession();
   const [checking, setChecking] = useState(true);
   const [needsChoice, setNeedsChoice] = useState(false);
-  const [role, setRole] = useState("student");
+  // Preselection hint from the registration page's role cards. This is only a
+  // UI default: the server onboarding endpoint validates and assigns the role.
+  const roleHint = searchParams.get("role") === "tutor" ? "tutor" : "student";
+  const [role, setRole] = useState(roleHint);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -89,5 +93,13 @@ export default function OnboardingPage() {
         {checking && <span className="sr-only">Checking account status</span>}
       </div>
     </main>
+  );
+}
+
+export default function OnboardingPage() {
+  return (
+    <Suspense fallback={<main className="flex min-h-[60vh] items-center justify-center px-5 py-20"><p className="flex items-center gap-2.5 text-sm font-bold text-muted"><Loader2 className="animate-spin" size={18} /> Checking your account…</p></main>}>
+      <OnboardingInner />
+    </Suspense>
   );
 }
