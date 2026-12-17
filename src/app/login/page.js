@@ -40,7 +40,13 @@ function AuthPanel() {
 
 function LoginForm() {
   const searchParams = useSearchParams();
-  const [email, setEmail] = useState("");
+  // After registration we arrive with ?email=<new account>. That value is
+  // the only app-supplied prefill (email only, never password) and takes
+  // precedence as this form's initial state — no stored credentials are read.
+  const [email, setEmail] = useState(() => {
+    const q = searchParams.get("email") || "";
+    return q.includes("@") ? q.trim() : "";
+  });
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);

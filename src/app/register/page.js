@@ -61,10 +61,12 @@ function RegisterForm() {
       });
       if (error) return toast.error(error.message || "Registration failed.");
       // Clear sensitive form state so nothing from this registration can
-      // leak into a later login attempt in the same session.
+      // leak into a later login attempt in the same session. Only the newly
+      // registered email (never the password) is handed to the Login page.
+      const registeredEmail = email.trim();
       setName(""); setEmail(""); setPassword("");
       toast.success("Account created. Please log in.");
-      router.push("/login?registered=true");
+      router.push(`/login?registered=true&email=${encodeURIComponent(registeredEmail)}`);
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally { setLoading(false); }
