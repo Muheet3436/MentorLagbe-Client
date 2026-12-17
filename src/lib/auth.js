@@ -15,6 +15,10 @@ if (DB_NAME !== "mentorlagbe") {
 }
 
 const db = client.db(DB_NAME);
+
+// Normalize BETTER_AUTH_URL: BA appends /api/auth itself, so a configured
+// ".../api/auth" suffix would duplicate the prefix and 404 every auth route.
+const AUTH_BASE_URL = (process.env.BETTER_AUTH_URL || "").trim().replace(/\/+$/, "").replace(/\/api\/auth$/, "");
 console.log("Application: MentorLagbe");
 console.log(`BetterAuth Database: ${DB_NAME}`);
 
@@ -24,7 +28,7 @@ export const auth = betterAuth({
   }),
 
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: AUTH_BASE_URL || undefined,
 
   emailAndPassword: {
     enabled: true,
